@@ -311,14 +311,12 @@ export function useGrowthSystem() {
     topic.isDeleted = true;
     topic.updatedAt = new Date().toISOString();
 
-    if (topic.authorId !== currentProfile.value?.id) {
-      addNotification(topic.authorId, {
-        type: 'system',
-        title: '话题被删除通知',
-        content: `你的话题「${topic.title}」已被管理员删除。原因：${reason.trim()}`,
-        relatedId: topicId,
-      });
-    }
+    addNotification(topic.authorId, {
+      type: 'system',
+      title: '话题被删除通知',
+      content: `你的话题「${topic.title}」已被管理员删除。原因：${reason.trim()}`,
+      relatedId: topicId,
+    });
   }
 
   function deleteReply(replyId, reason) {
@@ -335,14 +333,12 @@ export function useGrowthSystem() {
       topic.updatedAt = new Date().toISOString();
     }
 
-    if (reply.authorId !== currentProfile.value?.id) {
-      addNotification(reply.authorId, {
-        type: 'system',
-        title: '回复被删除通知',
-        content: `你的回复已被管理员删除。原因：${reason.trim()}`,
-        relatedId: reply.topicId,
-      });
-    }
+    addNotification(reply.authorId, {
+      type: 'system',
+      title: '回复被删除通知',
+      content: `你的回复已被管理员删除。原因：${reason.trim()}`,
+      relatedId: reply.topicId,
+    });
   }
 
   function addNotification(userId, payload) {
