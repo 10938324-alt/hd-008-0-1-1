@@ -1,4 +1,4 @@
-import { dailyTasks } from '../data/catalog';
+import { dailyTasks, initialTopics, initialReplies } from '../data/catalog';
 import { getDateKey, getWeekKey } from '../domain/dateRules';
 import { normalizeProfile } from '../domain/growthRules';
 
@@ -68,6 +68,10 @@ export function createInitialState() {
         },
       }),
     ],
+    topics: initialTopics.map((topic) => createTopic(topic)),
+    replies: initialReplies.map((reply) => createReply(reply)),
+    likes: createInitialLikes(),
+    notifications: [],
   };
 }
 
@@ -125,6 +129,10 @@ function normalizeState(state) {
     profiles: Array.isArray(state.profiles) && state.profiles.length
       ? state.profiles.map((profile) => createProfile(profile))
       : initialState.profiles,
+    topics: normalizeTopics(state.topics),
+    replies: normalizeReplies(state.replies),
+    likes: normalizeLikes(state.likes),
+    notifications: normalizeNotifications(state.notifications),
   };
 }
 
@@ -137,4 +145,82 @@ function normalizeDailyTasks(tasks = []) {
       claimed: Boolean(saved?.claimed),
     };
   });
+}
+
+export function createTopic(payload = {}) {
+  const now = new Date().toISOString();
+  return {
+    id: payload.id || crypto.randomUUID(),
+    title: payload.title || '',
+    content: payload.content || '',
+    authorId: payload.authorId || '',
+    isPinned: Boolean(payload.isPinned),
+    isDeleted: Boolean(payload.isDeleted),
+    createdAt: payload.createdAt || now,
+    updatedAt: payload.updatedAt || now,
+  };
+}
+
+export function createReply(payload = {}) {
+  const now = new Date().toISOString();
+  return {
+    id: payload.id || crypto.randomUUID(),
+    topicId: payload.topicId || '',
+    content: payload.content || '',
+    authorId: payload.authorId || '',
+    isDeleted: Boolean(payload.isDeleted),
+    createdAt: payload.createdAt || now,
+  };
+}
+
+export function createLike(payload = {}) {
+  return {
+    id: payload.id || crypto.randomUUID(),
+    targetType: payload.targetType || 'reply',
+    targetId: payload.targetId || '',
+    userId: payload.userId || '',
+    createdAt: payload.createdAt || new Date().toISOString(),
+  };
+}
+
+export function createNotification(payload = {}) {
+  return {
+    id: payload.id || crypto.randomUUID(),
+    userId: payload.userId || '',
+    type: payload.type || 'info',
+    title: payload.title || '',
+    content: payload.content || '',
+    relatedId: payload.relatedId || '',
+    isRead: Boolean(payload.isRead),
+    createdAt: payload.createdAt || new Date().toISOString(),
+  };
+}
+
+function createInitialLikes() {
+  return [
+    createLike({ targetType: 'reply', targetId: 'reply-1', userId: 'user-2' }),
+    createLike({ targetType: 'reply', targetId: 'reply-1', userId: 'user-4' }),
+    createLike({ targetType: 'reply', targetId: 'reply-3', userId: 'user-3' }),
+    createLike({ targetType: 'reply', targetId: 'reply-5', userId: 'user-4' }),
+  ];
+}
+
+function normalizeTopics(topics = []) {
+  if (!Array.isArray(topics)) return [];
+  return topics.map((topic) => createTopic(topic));
+}
+
+function normalizeReplies(replies = []) {
+  if (!Array.isArray(replies)) return [];
+  return replies.map((reply) => createReply(reply));
+}
+
+function normalizeLikes(likes = []) {
+  if (!Array.isArray(likes)) return [];
+  return likes.map((like) => createLike(like));
+}
+
+function normalizeNotifications(notifications = []) {
+  if (!Array.isArray(notifications)) return [];
+  return notifications.map((notification) => createNotification(notification));
 }
