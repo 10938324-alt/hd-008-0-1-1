@@ -1,5 +1,5 @@
 import { computed, reactive, watch } from 'vue';
-import { achievements, dailyTasks, POST_EXP_REWARD, LIKE_RECEIVED_EXP_REWARD, ADMIN_USER_IDS } from '../data/catalog';
+import { achievements, dailyTasks, POST_EXP_REWARD, REPLY_EXP_REWARD, LIKE_RECEIVED_EXP_REWARD, ADMIN_USER_IDS } from '../data/catalog';
 import { getDateKey, getWeekKey, getYesterdayKey } from '../domain/dateRules';
 import { applyGrowth, getLevelProgress, getRankScore } from '../domain/growthRules';
 import {
@@ -236,6 +236,14 @@ export function useGrowthSystem() {
     state.replies.push(reply);
     topic.updatedAt = new Date().toISOString();
 
+    grantExp(REPLY_EXP_REWARD);
+    addNotification(currentProfile.value.id, {
+      type: 'exp',
+      title: '回复经验奖励',
+      content: `回复话题「${topic.title}」，获得 ${REPLY_EXP_REWARD} 经验值`,
+      relatedId: topicId,
+    });
+
     if (topic.authorId !== currentProfile.value.id) {
       addNotification(topic.authorId, {
         type: 'reply',
@@ -295,6 +303,7 @@ export function useGrowthSystem() {
 
   function deleteTopic(topicId, reason) {
     if (!isCurrentUserAdmin.value) return;
+    if (!reason?.trim()) return;
 
     const topic = state.topics.find((t) => t.id === topicId);
     if (!topic) return;
@@ -306,7 +315,7 @@ export function useGrowthSystem() {
       addNotification(topic.authorId, {
         type: 'system',
         title: '话题被删除通知',
-        content: `你的话题「${topic.title}」已被管理员删除。原因：${reason || '违反社区规范'}`,
+        content: `你的话题「${topic.title}」已被管理员删除。原因：${reason.trim()}`,
         relatedId: topicId,
       });
     }
@@ -314,6 +323,7 @@ export function useGrowthSystem() {
 
   function deleteReply(replyId, reason) {
     if (!isCurrentUserAdmin.value) return;
+    if (!reason?.trim()) return;
 
     const reply = state.replies.find((r) => r.id === replyId);
     if (!reply) return;
@@ -329,7 +339,7 @@ export function useGrowthSystem() {
       addNotification(reply.authorId, {
         type: 'system',
         title: '回复被删除通知',
-        content: `你的回复已被管理员删除。原因：${reason || '违反社区规范'}`,
+        content: `你的回复已被管理员删除。原因：${reason.trim()}`,
         relatedId: reply.topicId,
       });
     }

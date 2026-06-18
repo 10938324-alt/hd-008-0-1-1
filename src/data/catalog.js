@@ -2,6 +2,7 @@ export const MAX_LEVEL = 50;
 export const LEVEL_STEP_EXP = 120;
 
 export const POST_EXP_REWARD = 20;
+export const REPLY_EXP_REWARD = 10;
 export const LIKE_RECEIVED_EXP_REWARD = 5;
 export const ADMIN_USER_IDS = ['user-1'];
 

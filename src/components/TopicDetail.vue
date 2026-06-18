@@ -104,16 +104,17 @@
         <h3>删除话题</h3>
         <p>确定要删除这个话题吗？删除后无法恢复。</p>
         <div class="form-group">
-          <label>删除原因</label>
+          <label>删除原因 <span class="required">*</span></label>
           <input
             v-model="deleteTopicReason"
             type="text"
-            placeholder="请填写删除原因，将通知给作者"
+            placeholder="请填写删除原因（必填），将通知给作者"
           />
+          <p v-if="!canDeleteTopic && deleteTopicReason !== ''" class="form-error">请填写有效的删除原因</p>
         </div>
         <div class="form-actions">
           <button class="ghost-button" @click="closeDeleteTopicDialog">取消</button>
-          <button class="primary-button danger" @click="confirmDeleteTopic">确认删除</button>
+          <button class="primary-button danger" @click="confirmDeleteTopic" :disabled="!canDeleteTopic">确认删除</button>
         </div>
       </div>
     </div>
@@ -123,16 +124,17 @@
         <h3>删除回复</h3>
         <p>确定要删除这条回复吗？删除后无法恢复。</p>
         <div class="form-group">
-          <label>删除原因</label>
+          <label>删除原因 <span class="required">*</span></label>
           <input
             v-model="deleteReplyReason"
             type="text"
-            placeholder="请填写删除原因，将通知给作者"
+            placeholder="请填写删除原因（必填），将通知给作者"
           />
+          <p v-if="!canDeleteReply && deleteReplyReason !== ''" class="form-error">请填写有效的删除原因</p>
         </div>
         <div class="form-actions">
           <button class="ghost-button" @click="closeDeleteReplyDialog">取消</button>
-          <button class="primary-button danger" @click="confirmDeleteReply">确认删除</button>
+          <button class="primary-button danger" @click="confirmDeleteReply" :disabled="!canDeleteReply">确认删除</button>
         </div>
       </div>
     </div>
@@ -188,6 +190,14 @@ const deletingReplyId = ref('');
 const topicParagraphs = computed(() => {
   if (!props.topic?.content) return [];
   return props.topic.content.split('\n').filter((p) => p.trim());
+});
+
+const canDeleteTopic = computed(() => {
+  return deleteTopicReason.value.trim().length > 0;
+});
+
+const canDeleteReply = computed(() => {
+  return deleteReplyReason.value.trim().length > 0;
 });
 
 function getAuthorName(authorId) {
@@ -268,11 +278,13 @@ function closeDeleteTopicDialog() {
 }
 
 function confirmDeleteTopic() {
-  emit('delete-topic', {
-    topicId: props.topic.id,
-    reason: deleteTopicReason.value || '违反社区规范',
-  });
-  closeDeleteTopicDialog();
+  if (canDeleteTopic.value) {
+    emit('delete-topic', {
+      topicId: props.topic.id,
+      reason: deleteTopicReason.value.trim(),
+    });
+    closeDeleteTopicDialog();
+  }
 }
 
 function openDeleteReplyDialog(replyId) {
@@ -288,10 +300,10 @@ function closeDeleteReplyDialog() {
 }
 
 function confirmDeleteReply() {
-  if (deletingReplyId.value) {
+  if (deletingReplyId.value && canDeleteReply.value) {
     emit('delete-reply', {
       replyId: deletingReplyId.value,
-      reason: deleteReplyReason.value || '违反社区规范',
+      reason: deleteReplyReason.value.trim(),
     });
   }
   closeDeleteReplyDialog();

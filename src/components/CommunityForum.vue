@@ -37,16 +37,17 @@
         <h3>删除话题</h3>
         <p>确定要删除这个话题吗？删除后无法恢复。</p>
         <div class="form-group">
-          <label>删除原因</label>
+          <label>删除原因 <span class="required">*</span></label>
           <input
             v-model="deleteReason"
             type="text"
-            placeholder="请填写删除原因，将通知给作者"
+            placeholder="请填写删除原因（必填），将通知给作者"
           />
+          <p v-if="!canDelete && deleteReason !== ''" class="form-error">请填写有效的删除原因</p>
         </div>
         <div class="form-actions">
           <button class="ghost-button" @click="closeDeleteDialog">取消</button>
-          <button class="primary-button danger" @click="confirmDelete">确认删除</button>
+          <button class="primary-button danger" @click="confirmDelete" :disabled="!canDelete">确认删除</button>
         </div>
       </div>
     </div>
@@ -132,6 +133,10 @@ const canSubmit = computed(() => {
   return newTopic.value.title.trim() && newTopic.value.content.trim();
 });
 
+const canDelete = computed(() => {
+  return deleteReason.value.trim().length > 0;
+});
+
 function getAuthorName(authorId) {
   const profile = props.profiles.find((p) => p.id === authorId);
   return profile?.nickname || '未知用户';
@@ -192,10 +197,10 @@ function closeDeleteDialog() {
 }
 
 function confirmDelete() {
-  if (deleteTopicId.value) {
+  if (deleteTopicId.value && canDelete.value) {
     emit('delete-topic', {
       topicId: deleteTopicId.value,
-      reason: deleteReason.value || '违反社区规范',
+      reason: deleteReason.value.trim(),
     });
   }
   closeDeleteDialog();
